@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "productVersion": "0.1.0",
+    "backendRelease": "v0.4.0",
+    "backendCommit": "4ff94afc860109e683c56c3acffedb8a6c233e03",
+    "backendSourceSnapshotSha256": "df03dff119034858ec0a25b1171226ff3539d015318c15b5a2359eab49118dcf",
+    "generatedAt": "2026-08-24T00:00:00.000Z",
+    "generator": "managed-oss-cloud/scripts/generate-product-repositories.mjs"
+  },
+  "product": {
+    "slug": "idealoop",
+    "command": "idealoop",
+    "mcpPrefix": "idealoop",
+    "environmentPrefix": "IDEALOOP",
+    "name": "IdeaLoop",
+    "tagline": "Connect customer feedback to deduplication evidence, decisions, roadmaps, and releases.",
+    "repository": "https://github.com/rohanarun/idealoop",
+    "license": "MIT",
+    "accent": "#f2bf43",
+    "accentDark": "#8c6810"
+  },
+  "module": {
+    "id": "feedback",
+    "category": "Product feedback",
+    "description": "Feedback boards connected to customers, revenue, releases, and evidence-backed roadmaps.",
+    "minimumHostedPlan": "starter",
+    "resourceClass": "shared",
+    "recordTypes": [
+      "suggestion",
+      "vote",
+      "roadmap-item",
+      "release"
+    ],
+    "aiCapabilities": [
+      "deduplicate feedback",
+      "cluster themes",
+      "draft release note"
+    ]
+  },
+  "backend": {
+    "defaultUrl": "https://cloud.getsupers.com",
+    "workspaceEndpoint": "/api/suite/workspace",
+    "actionEndpointPattern": "/api/suite/modules/feedback/actions/{actionId}",
+    "authentication": "Bearer API token",
+    "databaseBoundary": "All shared database access and tenant isolation remain behind the managed-oss-cloud API."
+  },
+  "cleanRoom": {
+    "statement": "Original clean-room implementation of the product feedback software category, designed and written independently.",
+    "sourceBoundary": "Public category behavior informed requirements; implementation and product identity are original."
+  },
+  "actions": [
+    {
+      "id": "board-create",
+      "moduleId": "feedback",
+      "title": "Create feedback board",
+      "description": "Create a public/private request board with explicit visibility, voting, and moderation rules.",
+      "operation": "command",
+      "recordType": "feedback-board",
+      "requiredFields": [
+        "name",
+        "visibility",
+        "votingPolicy",
+        "idempotencyKey"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "name",
+          "visibility",
+          "votingPolicy",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "visibility": {
+            "enum": [
+              "private",
+              "public"
+            ]
+          },
+          "votingPolicy": {
+            "enum": [
+              "members",
+              "verified-submitters",
+              "public"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "name": "Product ideas",
+        "visibility": "public",
+        "votingPolicy": "verified-submitters",
+        "idempotencyKey": "feedback.board-create.sample-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_board_create",
+      "cliExample": "supersuite action feedback board-create '{\"name\":\"Product ideas\",\"visibility\":\"public\",\"votingPolicy\":\"verified-submitters\",\"idempotencyKey\":\"feedback.board-create.sample-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_board_create",
+      "productMcpToolName": "idealoop_board_create",
+      "productCliExample": "idealoop action board-create '{\"name\":\"Product ideas\",\"visibility\":\"public\",\"votingPolicy\":\"verified-submitters\",\"idempotencyKey\":\"feedback.board-create.sample-0001\"}'"
+    },
+    {
+      "id": "request-submit",
+      "moduleId": "feedback",
+      "title": "Submit evidence-linked request",
+      "description": "Capture a request, submitter consent, problem statement, and optional customer evidence.",
+      "operation": "command",
+      "recordType": "feedback-request",
+      "requiredFields": [
+        "boardId",
+        "title",
+        "problem",
+        "consent",
+        "idempotencyKey"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "boardId",
+          "title",
+          "problem",
+          "consent",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "boardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "problem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "consent": {
+            "type": "boolean"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "boardId": "00000000-0000-4000-8000-000000000100",
+        "title": "Bulk export",
+        "problem": "Exporting projects one by one is slow.",
+        "consent": true,
+        "idempotencyKey": "feedback.request-submit.sample-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_request_submit",
+      "cliExample": "supersuite action feedback request-submit '{\"boardId\":\"00000000-0000-4000-8000-000000000100\",\"title\":\"Bulk export\",\"problem\":\"Exporting projects one by one is slow.\",\"consent\":true,\"idempotencyKey\":\"feedback.request-submit.sample-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_request_submit",
+      "productMcpToolName": "idealoop_request_submit",
+      "productCliExample": "idealoop action request-submit '{\"boardId\":\"00000000-0000-4000-8000-000000000100\",\"title\":\"Bulk export\",\"problem\":\"Exporting projects one by one is slow.\",\"consent\":true,\"idempotencyKey\":\"feedback.request-submit.sample-0001\"}'"
+    },
+    {
+      "id": "vote-cast",
+      "moduleId": "feedback",
+      "title": "Cast deduplicated vote",
+      "description": "Record one pseudonymous voter decision per request without inflating counts on retries.",
+      "operation": "command",
+      "recordType": "feedback-vote",
+      "requiredFields": [
+        "requestId",
+        "voterKeyHash",
+        "decision",
+        "idempotencyKey"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "voterKeyHash",
+          "decision",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "voterKeyHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "decision": {
+            "enum": [
+              "up",
+              "withdraw"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "requestId": "00000000-0000-4000-8000-000000000100",
+        "voterKeyHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "decision": "up",
+        "idempotencyKey": "feedback.vote-cast.sample-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_vote_cast",
+      "cliExample": "supersuite action feedback vote-cast '{\"requestId\":\"00000000-0000-4000-8000-000000000100\",\"voterKeyHash\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decision\":\"up\",\"idempotencyKey\":\"feedback.vote-cast.sample-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_vote_cast",
+      "productMcpToolName": "idealoop_vote_cast",
+      "productCliExample": "idealoop action vote-cast '{\"requestId\":\"00000000-0000-4000-8000-000000000100\",\"voterKeyHash\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"decision\":\"up\",\"idempotencyKey\":\"feedback.vote-cast.sample-0001\"}'"
+    },
+    {
+      "id": "duplicate-cluster-propose",
+      "moduleId": "feedback",
+      "title": "Propose duplicate clusters",
+      "description": "Queue explainable semantic clusters with exact request citations; never merges or hides requests.",
+      "operation": "ai",
+      "recordType": "ai-request-audit",
+      "requiredFields": [
+        "boardId",
+        "instruction",
+        "evidenceIds",
+        "idempotencyKey"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "boardId",
+          "instruction",
+          "evidenceIds",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "boardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instruction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "evidenceIds": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "boardId": "00000000-0000-4000-8000-000000000100",
+        "instruction": "Find requests describing the same user problem.",
+        "evidenceIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "idempotencyKey": "feedback.duplicate-cluster-propose.sample-0001"
+      },
+      "requiredScope": "ai",
+      "mcpToolName": "feedback_duplicate_cluster_propose",
+      "cliExample": "supersuite action feedback duplicate-cluster-propose '{\"boardId\":\"00000000-0000-4000-8000-000000000100\",\"instruction\":\"Find requests describing the same user problem.\",\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"feedback.duplicate-cluster-propose.sample-0001\"}'",
+      "risk": "moderate",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_duplicate_cluster_propose",
+      "productMcpToolName": "idealoop_duplicate_cluster_propose",
+      "productCliExample": "idealoop action duplicate-cluster-propose '{\"boardId\":\"00000000-0000-4000-8000-000000000100\",\"instruction\":\"Find requests describing the same user problem.\",\"evidenceIds\":[\"00000000-0000-4000-8000-000000000101\"],\"idempotencyKey\":\"feedback.duplicate-cluster-propose.sample-0001\"}'"
+    },
+    {
+      "id": "request-merge",
+      "moduleId": "feedback",
+      "title": "Merge reviewed requests",
+      "description": "Redirect duplicate requests to one canonical request while preserving every submission and vote ledger.",
+      "operation": "command",
+      "recordType": "feedback-request",
+      "requiredFields": [
+        "sourceRequestIds",
+        "targetRequestId",
+        "reason",
+        "idempotencyKey",
+        "dryRun"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "sourceRequestIds",
+          "targetRequestId",
+          "reason",
+          "idempotencyKey",
+          "dryRun"
+        ],
+        "properties": {
+          "sourceRequestIds": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "targetRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "approval": {
+            "type": "object",
+            "required": [
+              "approved",
+              "approvedBy",
+              "approvedAt",
+              "decisionId",
+              "reason"
+            ],
+            "properties": {
+              "approved": {
+                "const": true
+              },
+              "approvedBy": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decisionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "sourceRequestIds": [
+          "00000000-0000-4000-8000-000000000101"
+        ],
+        "targetRequestId": "00000000-0000-4000-8000-000000000100",
+        "reason": "Reviewed as the same user problem.",
+        "idempotencyKey": "feedback.request-merge.sample-0001",
+        "dryRun": true
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_request_merge",
+      "cliExample": "supersuite action feedback request-merge '{\"sourceRequestIds\":[\"00000000-0000-4000-8000-000000000101\"],\"targetRequestId\":\"00000000-0000-4000-8000-000000000100\",\"reason\":\"Reviewed as the same user problem.\",\"idempotencyKey\":\"feedback.request-merge.sample-0001\",\"dryRun\":true}'",
+      "risk": "high",
+      "destructive": true,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_request_merge",
+      "productMcpToolName": "idealoop_request_merge",
+      "productCliExample": "idealoop action request-merge '{\"sourceRequestIds\":[\"00000000-0000-4000-8000-000000000101\"],\"targetRequestId\":\"00000000-0000-4000-8000-000000000100\",\"reason\":\"Reviewed as the same user problem.\",\"idempotencyKey\":\"feedback.request-merge.sample-0001\",\"dryRun\":true}'"
+    },
+    {
+      "id": "status-transition",
+      "moduleId": "feedback",
+      "title": "Transition request status",
+      "description": "Move one request through an explicit roadmap state with expected version and a public explanation.",
+      "operation": "command",
+      "recordType": "feedback-request",
+      "requiredFields": [
+        "requestId",
+        "toStatus",
+        "expectedVersion",
+        "explanation",
+        "idempotencyKey"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "toStatus",
+          "expectedVersion",
+          "explanation",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toStatus": {
+            "enum": [
+              "open",
+              "planned",
+              "in-progress",
+              "shipped",
+              "declined"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "requestId": "00000000-0000-4000-8000-000000000100",
+        "toStatus": "planned",
+        "expectedVersion": 1,
+        "explanation": "Accepted for the next planning cycle.",
+        "idempotencyKey": "feedback.status-transition.sample-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_status_transition",
+      "cliExample": "supersuite action feedback status-transition '{\"requestId\":\"00000000-0000-4000-8000-000000000100\",\"toStatus\":\"planned\",\"expectedVersion\":1,\"explanation\":\"Accepted for the next planning cycle.\",\"idempotencyKey\":\"feedback.status-transition.sample-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_status_transition",
+      "productMcpToolName": "idealoop_status_transition",
+      "productCliExample": "idealoop action status-transition '{\"requestId\":\"00000000-0000-4000-8000-000000000100\",\"toStatus\":\"planned\",\"expectedVersion\":1,\"explanation\":\"Accepted for the next planning cycle.\",\"idempotencyKey\":\"feedback.status-transition.sample-0001\"}'"
+    },
+    {
+      "id": "changelog-publish",
+      "moduleId": "feedback",
+      "title": "Publish changelog update",
+      "description": "Publish an exact reviewed update for shipped requests through a configured public surface.",
+      "operation": "command",
+      "recordType": "changelog-entry",
+      "requiredFields": [
+        "requestIds",
+        "title",
+        "body",
+        "idempotencyKey",
+        "dryRun"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "requestIds",
+          "title",
+          "body",
+          "idempotencyKey",
+          "dryRun"
+        ],
+        "properties": {
+          "requestIds": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "approval": {
+            "type": "object",
+            "required": [
+              "approved",
+              "approvedBy",
+              "approvedAt",
+              "decisionId",
+              "reason"
+            ],
+            "properties": {
+              "approved": {
+                "const": true
+              },
+              "approvedBy": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "approvedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decisionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "requestIds": [
+          "00000000-0000-4000-8000-000000000100"
+        ],
+        "title": "Bulk export shipped",
+        "body": "Projects can now be exported together.",
+        "idempotencyKey": "feedback.changelog-publish.sample-0001",
+        "dryRun": true
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_changelog_publish",
+      "cliExample": "supersuite action feedback changelog-publish '{\"requestIds\":[\"00000000-0000-4000-8000-000000000100\"],\"title\":\"Bulk export shipped\",\"body\":\"Projects can now be exported together.\",\"idempotencyKey\":\"feedback.changelog-publish.sample-0001\",\"dryRun\":true}'",
+      "risk": "high",
+      "destructive": false,
+      "externalEffect": true,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_changelog_publish",
+      "productMcpToolName": "idealoop_changelog_publish",
+      "productCliExample": "idealoop action changelog-publish '{\"requestIds\":[\"00000000-0000-4000-8000-000000000100\"],\"title\":\"Bulk export shipped\",\"body\":\"Projects can now be exported together.\",\"idempotencyKey\":\"feedback.changelog-publish.sample-0001\",\"dryRun\":true}'"
+    },
+    {
+      "id": "impact-score",
+      "moduleId": "feedback",
+      "title": "Compute transparent impact score",
+      "description": "Compute an inspectable integer score from votes, affected accounts, urgency, and effort inputs.",
+      "operation": "read",
+      "recordType": "feedback-request",
+      "requiredFields": [
+        "requestId",
+        "weights"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "weights"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weights": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "requestId": "00000000-0000-4000-8000-000000000100",
+        "weights": {
+          "votes": 1,
+          "accounts": 5,
+          "urgency": 3,
+          "effort": -2
+        }
+      },
+      "requiredScope": "read",
+      "mcpToolName": "feedback_impact_score",
+      "cliExample": "supersuite action feedback impact-score '{\"requestId\":\"00000000-0000-4000-8000-000000000100\",\"weights\":{\"votes\":1,\"accounts\":5,\"urgency\":3,\"effort\":-2}}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": false,
+      "backendMcpToolName": "feedback_impact_score",
+      "productMcpToolName": "idealoop_impact_score",
+      "productCliExample": "idealoop action impact-score '{\"requestId\":\"00000000-0000-4000-8000-000000000100\",\"weights\":{\"votes\":1,\"accounts\":5,\"urgency\":3,\"effort\":-2}}'"
+    },
+    {
+      "id": "feedback-export",
+      "moduleId": "feedback",
+      "title": "Export feedback ledger",
+      "description": "Create a consent-aware export of requests, votes, merges, statuses, and changelog links.",
+      "operation": "command",
+      "recordType": "export-job",
+      "requiredFields": [
+        "boardId",
+        "format",
+        "idempotencyKey"
+      ],
+      "engine": "core",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "boardId",
+          "format",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "boardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "enum": [
+              "canonical-json",
+              "csv-bundle"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{16,200}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "exampleInput": {
+        "boardId": "00000000-0000-4000-8000-000000000100",
+        "format": "canonical-json",
+        "idempotencyKey": "feedback.feedback-export.sample-0001"
+      },
+      "requiredScope": "write",
+      "mcpToolName": "feedback_feedback_export",
+      "cliExample": "supersuite action feedback feedback-export '{\"boardId\":\"00000000-0000-4000-8000-000000000100\",\"format\":\"canonical-json\",\"idempotencyKey\":\"feedback.feedback-export.sample-0001\"}'",
+      "risk": "low",
+      "destructive": false,
+      "externalEffect": false,
+      "idempotent": true,
+      "backendMcpToolName": "feedback_feedback_export",
+      "productMcpToolName": "idealoop_feedback_export",
+      "productCliExample": "idealoop action feedback-export '{\"boardId\":\"00000000-0000-4000-8000-000000000100\",\"format\":\"canonical-json\",\"idempotencyKey\":\"feedback.feedback-export.sample-0001\"}'"
+    }
+  ]
+}
