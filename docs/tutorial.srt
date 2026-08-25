@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:02,250
+View the IdeaLoop feedback workspace dashboard and core workflow options.
+
+2
+00:00:02,250 --> 00:00:05,375
+Connect your workspace to the shared backend.
+
+3
+00:00:05,375 --> 00:00:07,875
+Enter board name, visibility, voting policy, and idempotency key.
+
+4
+00:00:07,875 --> 00:00:10,375
+Execute the command workflow and confirm the successful response.
+
+5
+00:00:10,375 --> 00:00:17,000
+Locate and open the active feedback board record to verify its details.

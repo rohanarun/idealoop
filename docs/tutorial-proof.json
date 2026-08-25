@@ -1,0 +1,169 @@
+{
+  "schema": "managed-oss-functional-tutorial.v1",
+  "product": {
+    "slug": "idealoop",
+    "name": "IdeaLoop",
+    "moduleId": "feedback",
+    "version": "0.3.1",
+    "manifestSha256": "a9869ba6753e8d7ac99c3d1da7ea57c963a2e880b7bec53aa455fd86adebff7b"
+  },
+  "backend": {
+    "release": "v0.4.4",
+    "commit": "148abce99b91d8b9fdc8aa41c3f0eba283796db4"
+  },
+  "testedAt": "2026-08-25T21:55:47.143Z",
+  "browser": {
+    "engine": "Chromium",
+    "version": "151.0.7922.174",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "functionalProof": {
+    "action": {
+      "id": "board-create",
+      "title": "Create feedback board",
+      "httpStatus": 200
+    },
+    "record": {
+      "id": "b161894c-fe39-4aed-83fa-e291a131292a",
+      "recordType": "feedback-board",
+      "title": "IdeaLoop tutorial workspace",
+      "state": "active"
+    },
+    "detail": {
+      "httpStatus": 200,
+      "matched": true
+    },
+    "assertions": [
+      "browser-authenticated-real-backend",
+      "guided-form-submitted",
+      "action-http-200",
+      "durable-record-returned",
+      "record-detail-http-200",
+      "exact-record-reopened-in-ui"
+    ]
+  },
+  "timeline": [
+    {
+      "stepId": "overview",
+      "observedLabel": "Meet IdeaLoop",
+      "observedFact": "Open the real IdeaLoop workspace and identify its core workflow.",
+      "startMs": 0,
+      "endMs": 2250
+    },
+    {
+      "stepId": "connect",
+      "observedLabel": "Connect the workspace",
+      "observedFact": "Authenticate this browser to the isolated shared backend and load durable records.",
+      "startMs": 2250,
+      "endMs": 5375
+    },
+    {
+      "stepId": "configure",
+      "observedLabel": "Create feedback board",
+      "observedFact": "Complete the guided, contract-validated form for the product's primary workflow.",
+      "startMs": 5375,
+      "endMs": 7875
+    },
+    {
+      "stepId": "execute",
+      "observedLabel": "Run the real workflow",
+      "observedFact": "Submit the action to the shared backend and require a successful durable result.",
+      "startMs": 7875,
+      "endMs": 10375
+    },
+    {
+      "stepId": "inspect",
+      "observedLabel": "Inspect the saved record",
+      "observedFact": "Search the product record view and reopen the exact record returned by the workflow.",
+      "startMs": 10375,
+      "endMs": 17000
+    }
+  ],
+  "explanation": {
+    "title": "Creating a Feedback Board in IdeaLoop",
+    "summary": "Learn how to connect your workspace, configure and execute the Create Feedback Board workflow, and inspect the created durable record in IdeaLoop.",
+    "cues": [
+      {
+        "stepId": "overview",
+        "startMs": 0,
+        "endMs": 2250,
+        "label": "Meet IdeaLoop",
+        "subtitle": "View the IdeaLoop feedback workspace dashboard and core workflow options."
+      },
+      {
+        "stepId": "connect",
+        "startMs": 2250,
+        "endMs": 5375,
+        "label": "Connect workspace",
+        "subtitle": "Connect your workspace to the shared backend."
+      },
+      {
+        "stepId": "configure",
+        "startMs": 5375,
+        "endMs": 7875,
+        "label": "Configure feedback board",
+        "subtitle": "Enter board name, visibility, voting policy, and idempotency key."
+      },
+      {
+        "stepId": "execute",
+        "startMs": 7875,
+        "endMs": 10375,
+        "label": "Run workflow",
+        "subtitle": "Execute the command workflow and confirm the successful response."
+      },
+      {
+        "stepId": "inspect",
+        "startMs": 10375,
+        "endMs": 17000,
+        "label": "Inspect created record",
+        "subtitle": "Locate and open the active feedback board record to verify its details."
+      }
+    ],
+    "generation": {
+      "provider": "OpenRouter",
+      "model": "google/gemini-3.7-flash",
+      "requestedModel": "google/gemini-3.7-flash",
+      "responseModel": "google/gemini-3.7-flash",
+      "responseId": "gen-1787694941-WWOLrB0d6PynvRYVgNPE",
+      "responseCreatedAt": "2026-08-25T21:55:41.000Z",
+      "input": {
+        "rawVideoSha256": "b8e594b54b894aec7cdbf6e05778f5efa227531ba5fee90ea621d55ae53ae38d",
+        "workflowFactsSha256": "d1fef3dc7705bea4ba1536b58bf1306e8b877af6f41cdbc50a936e4b6bb5cbeb"
+      },
+      "usage": {
+        "promptTokens": 1561,
+        "completionTokens": 902,
+        "totalTokens": 2463
+      }
+    }
+  },
+  "video": {
+    "raw": {
+      "sha256": "b8e594b54b894aec7cdbf6e05778f5efa227531ba5fee90ea621d55ae53ae38d",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 17,
+      "sizeBytes": 401407
+    },
+    "final": {
+      "file": "docs/tutorial.mp4",
+      "sha256": "fa98c503cd3d9974274c67a9b348e6e0facfeb256ebf98d67752c2e6a30be08f",
+      "codec": "h264",
+      "width": 1280,
+      "height": 720,
+      "durationSeconds": 17,
+      "sizeBytes": 420266
+    },
+    "subtitles": {
+      "file": "docs/tutorial.srt",
+      "sha256": "c9778b270f660870a594b2b3348ed9e0692f939a3aa56613146cadc0f217fc2c",
+      "format": "SubRip"
+    },
+    "overlaysBurnedIn": true,
+    "silent": true
+  }
+}
